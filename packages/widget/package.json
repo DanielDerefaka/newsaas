@@ -1,0 +1,20 @@
+{
+  "name": "@onboardflow/widget",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/widget.js",
+  "module": "dist/widget.esm.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "dev": "rollup -c -w",
+    "build": "rollup -c",
+    "clean": "rm -rf dist"
+  },
+  "devDependencies": {
+    "@rollup/plugin-terser": "^0.4.4",
+    "@rollup/plugin-typescript": "^11.1.6",
+    "rollup": "^4.24.0",
+    "tslib": "^2.7.0",
+    "typescript": "^5.3.3"
+  }
+}

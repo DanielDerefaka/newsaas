@@ -1,0 +1,104 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                   String    @id @default(cuid())
+  clerkId              String    @unique
+  email                String    @unique
+  name                 String?
+  plan                 Plan      @default(FREE)
+  stripeCustomerId     String?   @unique
+  stripeSubscriptionId String?
+  guides               Guide[]
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+}
+
+enum Plan {
+  FREE
+  PRO
+  TEAM
+}
+
+model Guide {
+  id          String      @id @default(cuid())
+  userId      String
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  domain      String
+  status      GuideStatus @default(DRAFT)
+  theme       Json        @default("{}")
+  steps       Step[]
+  analytics   Analytics[]
+  publishedAt DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([userId])
+  @@index([domain])
+}
+
+enum GuideStatus {
+  RECORDING
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model Step {
+  id           String     @id @default(cuid())
+  guideId      String
+  guide        Guide      @relation(fields: [guideId], references: [id], onDelete: Cascade)
+  order        Int
+  selector     String
+  selectorMeta Json?
+  action       StepAction
+  title        String
+  description  String?
+  screenshotUrl String?
+  position     Json?
+  pageUrl      String
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([guideId])
+  @@unique([guideId, order])
+}
+
+enum StepAction {
+  CLICK
+  INPUT
+  NAVIGATE
+  SCROLL
+  HOVER
+}
+
+model Analytics {
+  id        String         @id @default(cuid())
+  guideId   String
+  guide     Guide          @relation(fields: [guideId], references: [id], onDelete: Cascade)
+  sessionId String
+  event     AnalyticsEvent
+  stepOrder Int?
+  metadata  Json?
+  createdAt DateTime       @default(now())
+
+  @@index([guideId])
+  @@index([guideId, createdAt])
+}
+
+enum AnalyticsEvent {
+  VIEW
+  START
+  STEP_VIEW
+  COMPLETE
+  DROP_OFF
+  SKIP
+}
